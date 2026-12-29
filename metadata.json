@@ -1,0 +1,6 @@
+{
+  "name": "Booyah Arena",
+  "description": "Free Fire style Battle Royale tournament app with Solo, Duo, and Squad matches, ₹5 per kill rewards, and ₹10 entry fee.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

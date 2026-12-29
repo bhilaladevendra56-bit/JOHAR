@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Booyah Arena</string>
+    <string name="nav_matches">टूर्नामेंट</string>
+    <string name="nav_my_matches">मेरे मैच</string>
+    <string name="nav_leaderboard">रैंकिंग</string>
+    <string name="nav_profile">वॉलेट</string>
+    <string name="sign_in_google">Google से साइन इन करें</string>
+    <string name="hero_subtitle">Solo • Duo • Squad • ₹5 प्रति Kill • ₹10 Entry</string>
+    <string name="create_match">मैच बनाएँ</string>
+    <string name="join_match">जॉइन करें • ₹10</string>
+    <string name="copied_room_id">Room ID कॉपी हो गया</string>
+    <string name="copied_room_pass">Password कॉपी हो गया</string>
+    <string name="fair_play_notice">टूर्नामेंट वॉलेट बैलेंस केवल इन-ऐप कौशल-आधारित मैच ट्रैकिंग के लिए है।</string>
+</resources>

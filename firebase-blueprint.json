@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, Free Fire ID details, tournament wallet balance, and career stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "email": { "type": "string", "description": "Player email address (private to owner)." },
+        "freeFireIgn": { "type": "string", "description": "In-game name in Free Fire." },
+        "freeFireUid": { "type": "string", "description": "Numeric Free Fire player UID." },
+        "walletBalance": { "type": "integer", "description": "Tournament wallet balance in INR." },
+        "totalKills": { "type": "integer", "description": "Cumulative verified kills." },
+        "totalEarnings": { "type": "integer", "description": "Cumulative reward earnings in INR." },
+        "matchesPlayed": { "type": "integer", "description": "Total tournaments joined." },
+        "booyahCount": { "type": "integer", "description": "Total Booyah wins." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "displayName", "freeFireIgn", "freeFireUid", "walletBalance", "totalKills", "totalEarnings", "matchesPlayed", "booyahCount", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable wallet ledger entry for entry fees, kill rewards, bonuses, and Booyah prizes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short Hindi/English description of transaction." },
+        "type": { "type": "string", "enum": ["ENTRY_FEE", "KILL_REWARD", "BONUS", "BOOYAH_PRIZE"], "description": "Ledger transaction type." },
+        "amount": { "type": "integer", "description": "Signed INR amount (negative for debit, positive for credit)." },
+        "tournamentId": { "type": "string", "description": "Optional related tournament ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." }
+      },
+      "required": ["userId", "title", "type", "amount", "createdAt"]
+    },
+    "MatchRegistration": {
+      "title": "MatchRegistration",
+      "description": "User-scoped registration record for a Solo, Duo, or Squad tournament.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "tournamentId": { "type": "string", "description": "Referenced tournament document ID." },
+        "tournamentTitle": { "type": "string", "description": "Denormalized tournament title." },
+        "mode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Match mode." },
+        "mapName": { "type": "string", "description": "Battle Royale map name." },
+        "entryFee": { "type": "integer", "description": "Entry fee paid in INR." },
+        "perKillReward": { "type": "integer", "description": "Per kill reward in INR." },
+        "playerIgn": { "type": "string", "description": "Registered Free Fire in-game name." },
+        "playerUid": { "type": "string", "description": "Registered Free Fire UID." },
+        "teammates": { "type": "array", "description": "Optional teammate names (up to 3 for Squad)." },
+        "slotNumber": { "type": "integer", "description": "Assigned slot number." },
+        "killsLogged": { "type": "integer", "description": "Kills logged for this match." },
+        "killRewardEarned": { "type": "integer", "description": "INR reward earned from kills." },
+        "booyahWon": { "type": "boolean", "description": "Whether player/team won Booyah." },
+        "matchStatus": { "type": "string", "enum": ["JOINED", "COMPLETED"], "description": "Registration status." },
+        "matchTimeLabel": { "type": "string", "description": "Human-readable match start time." },
+        "roomId": { "type": "string", "description": "Room ID snapshot for convenience." },
+        "roomPassword": { "type": "string", "description": "Room password snapshot for convenience." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when joined." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "tournamentId", "tournamentTitle", "mode", "mapName", "entryFee", "perKillReward", "playerIgn", "playerUid", "teammates", "slotNumber", "killsLogged", "killRewardEarned", "booyahWon", "matchStatus", "matchTimeLabel", "createdAt", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Public Free Fire style Battle Royale tournament listing with T-15m room release controls.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "description": "UID of the tournament host/creator." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Visibility scope for query alignment." },
+        "title": { "type": "string", "description": "Tournament title." },
+        "mode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Tournament match mode." },
+        "mapName": { "type": "string", "description": "Map name (Bermuda, Purgatory, Kalahari)." },
+        "entryFee": { "type": "integer", "description": "Entry fee in INR (default 10)." },
+        "perKillReward": { "type": "integer", "description": "Per kill reward in INR (default 5)." },
+        "booyahPrize": { "type": "integer", "description": "Bonus Booyah prize in INR." },
+        "prizePool": { "type": "integer", "description": "Total prize pool in INR." },
+        "maxSlots": { "type": "integer", "description": "Maximum player/team slots." },
+        "filledSlots": { "type": "integer", "description": "Currently registered slots." },
+        "status": { "type": "string", "enum": ["OPEN", "LIVE", "COMPLETED"], "description": "Tournament lifecycle status." },
+        "matchTimeLabel": { "type": "string", "description": "Match schedule display string." },
+        "matchStartTimeMs": { "type": "integer", "description": "Epoch milliseconds when match starts (used for T-15m auto room release)." },
+        "roomReleased": { "type": "boolean", "description": "Manual host toggle releasing Custom Room ID and Password immediately." },
+        "roomAutoRelease": { "type": "boolean", "description": "Whether room credentials unlock automatically 15 minutes before match start." },
+        "roomId": { "type": "string", "description": "Custom room ID shared before match." },
+        "roomPassword": { "type": "string", "description": "Custom room password shared before match." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["creatorId", "visibility", "title", "mode", "mapName", "entryFee", "perKillReward", "booyahPrize", "prizePool", "maxSlots", "filledSlots", "status", "matchTimeLabel", "roomId", "roomPassword", "createdAt", "updatedAt"]
+    },
+    "RosterSlot": {
+      "title": "RosterSlot",
+      "description": "Public non-PII lobby roster entry for registered players in a tournament.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "tournamentId": { "type": "string", "description": "Parent tournament document ID." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Visibility scope for query alignment." },
+        "mode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Match mode." },
+        "slotNumber": { "type": "integer", "description": "Assigned lobby slot number." },
+        "playerIgn": { "type": "string", "description": "Free Fire in-game name." },
+        "playerUid": { "type": "string", "description": "Free Fire numeric UID." },
+        "teammates": { "type": "array", "description": "Optional teammate names (up to 3 for Squad)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when slot was booked." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "tournamentId", "visibility", "mode", "slotNumber", "playerIgn", "playerUid", "teammates", "createdAt", "updatedAt"]
+    },
+    "KillProof": {
+      "title": "KillProof",
+      "description": "Screenshot proof submitted by a registered player for host verification of kills and Booyah wins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Submitting player's Firebase Auth UID." },
+        "hostId": { "type": "string", "description": "Tournament host UID authorized to review this proof." },
+        "tournamentId": { "type": "string", "description": "Referenced tournament document ID." },
+        "tournamentTitle": { "type": "string", "description": "Denormalized tournament title." },
+        "mode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Match mode." },
+        "slotNumber": { "type": "integer", "description": "Player's assigned slot number." },
+        "playerIgn": { "type": "string", "description": "Player's Free Fire IGN." },
+        "playerUid": { "type": "string", "description": "Player's Free Fire UID." },
+        "claimedKills": { "type": "integer", "description": "Kills claimed by player (0-48)." },
+        "booyahClaimed": { "type": "boolean", "description": "Whether player claims Booyah win." },
+        "perKillReward": { "type": "integer", "description": "Per kill reward INR snapshot." },
+        "booyahPrize": { "type": "integer", "description": "Booyah bonus INR snapshot." },
+        "screenshotBase64": { "type": "string", "description": "Compressed JPEG Base64 screenshot proof (max 480px)." },
+        "playerNote": { "type": "string", "description": "Optional note from player." },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"], "description": "Verification status." },
+        "reviewerNote": { "type": "string", "description": "Optional feedback note from host." },
+        "verifiedKills": { "type": "integer", "description": "Kills approved by host." },
+        "verifiedReward": { "type": "integer", "description": "Total verified INR reward." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when submitted." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "hostId", "tournamentId", "tournamentTitle", "mode", "slotNumber", "playerIgn", "playerUid", "claimedKills", "booyahClaimed", "perKillReward", "booyahPrize", "screenshotBase64", "playerNote", "status", "reviewerNote", "verifiedKills", "verifiedReward", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard ranking record owned by the player.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Visibility scope for query alignment." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "freeFireIgn": { "type": "string", "description": "Free Fire in-game name." },
+        "kills": { "type": "integer", "description": "Total kills." },
+        "booyahCount": { "type": "integer", "description": "Total Booyah wins." },
+        "earnings": { "type": "integer", "description": "Total INR rewards earned." },
+        "matchesPlayed": { "type": "integer", "description": "Total matches played." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "visibility", "displayName", "freeFireIgn", "kills", "booyahCount", "earnings", "matchesPlayed", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profile and tournament wallet document."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable wallet transactions owned by the user."
+    },
+    "/users/{userId}/registrations/{tournamentId}": {
+      "schema": { "$ref": "#/entities/MatchRegistration" },
+      "description": "User's joined tournaments and logged match results (keyed by tournamentId to prevent duplicates)."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public Battle Royale tournaments for Solo, Duo, and Squad modes with room scheduling."
+    },
+    "/tournaments/{tournamentId}/roster/{userId}": {
+      "schema": { "$ref": "#/entities/RosterSlot" },
+      "description": "Public non-PII lobby roster of registered players per tournament."
+    },
+    "/kill_proofs/{proofId}": {
+      "schema": { "$ref": "#/entities/KillProof" },
+      "description": "Kill screenshot submissions reviewed by the tournament host."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries keyed by user UID."
+    }
+  }
+}
