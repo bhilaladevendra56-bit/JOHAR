@@ -17,13 +17,20 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          mkdir -p app
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "Restored app/google-services.json from GitHub Secret."
+            TRIMMED="$(printf '%s' "$GOOGLE_SERVICES_JSON" | sed 's/^[[:space:]]*//')"
+            if printf '%s' "$TRIMMED" | grep -q '^{'; then
+              printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+              echo "Restored app/google-services.json from raw JSON secret."
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d ' \t\r\n' | base64 -d > app/google-services.json
+              echo "Restored app/google-services.json from Base64 secret."
+            fi
           elif [ -f app/google-services.json ]; then
             echo "Found app/google-services.json in repository."
           else
-            echo "::error::Missing app/google-services.json! Add it to GitHub Secret GOOGLE_SERVICES_JSON (Settings -> Secrets and variables -> Actions) or upload it into app/ in your private repo."
+            echo "::error::Missing app/google-services.json! Add it to GitHub Secret GOOGLE_SERVICES_JSON (Settings -> Secrets and variables -> Actions)."
             exit 1
           fi
 
